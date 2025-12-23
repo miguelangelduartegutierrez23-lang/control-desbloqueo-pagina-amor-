@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Control de desbloqueo</title>
+  <link rel="stylesheet" href="control.css">
+</head>
+<body>
+
+<div class="panel">
+  <h1>🔐 Solicitud de desbloqueo</h1>
+  <p>¿Permitir acceso a la página principal?</p>
+
+  <button class="btn si" onclick="autorizar()">✅ Sí</button>
+  <button class="btn no" onclick="denegar()">❌ No</button>
+
+  <hr>
+
+  <button class="btn bloquear" onclick="bloquear()">🔒 Volver a bloquear</button>
+
+  <p id="estado" class="estado"></p>
+</div>
+
+<!-- 🎬 VIDEO TROLL -->
+<div id="videoTroll" class="video-troll">
+  <video id="trollVideo" src="troll.mp4" controls></video>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+  import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-database.js";
+
+  // 🔥 NUEVO FIREBASE (REGALO-JENNY)
+  const firebaseConfig = {
+    apiKey: "AIzaSyCUNr_26uxQB1xbs_lDYuc3tdfzKyXyCBA",
+    authDomain: "regalo-jenny.firebaseapp.com",
+    databaseURL: "https://regalo-jenny-default-rtdb.firebaseio.com",
+    projectId: "regalo-jenny",
+    storageBucket: "regalo-jenny.firebasestorage.app",
+    messagingSenderId: "16852539136",
+    appId: "1:16852539136:web:2c166be363f36db79c85e5"
+  };
+
+  // Inicializar Firebase
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  // 🔑 MISMA RUTA QUE USA LA PÁGINA PRINCIPAL
+  const estadoRef = ref(db, "desbloqueo/estado");
+
+  const estadoTexto = document.getElementById("estado");
+  const videoBox = document.getElementById("videoTroll");
+  const video = document.getElementById("trollVideo");
+
+  // ✅ AUTORIZAR
+  window.autorizar = () => {
+    set(estadoRef, "autorizado");
+    estadoTexto.textContent = "✅ Acceso autorizado";
+    ocultarVideo();
+  };
+
+  // ❌ DENEGAR (MUESTRA VIDEO)
+  window.denegar = () => {
+    set(estadoRef, "bloqueado");
+    estadoTexto.textContent = "❌ Acceso denegado";
+    mostrarVideo();
+  };
+
+  // 🔒 BLOQUEAR NUEVAMENTE
+  window.bloquear = () => {
+    set(estadoRef, "bloqueado");
+    estadoTexto.textContent = "🔒 Página bloqueada nuevamente";
+    ocultarVideo();
+  };
+
+  function mostrarVideo() {
+    videoBox.style.display = "flex";
+    video.currentTime = 0;
+    video.play();
+
+    // ⏱️ Se cierra a los 30 segundos
+    setTimeout(() => {
+      ocultarVideo();
+    }, 30000);
+  }
+
+  function ocultarVideo() {
+    video.pause();
+    videoBox.style.display = "none";
+  }
+</script>
+
+</body>
+</html>
